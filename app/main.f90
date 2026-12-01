@@ -1,4 +1,61 @@
 program main
-  use day1, only: solve1, solve2
+  use day1, only: day1_solve1 => solve1, day1_solve2 => solve2
+  use utils, only: input_line
   implicit none
+
+  character(:), allocatable :: arg, day, part, name, path, contents
+  character(*), parameter :: lf = achar(10)
+  character(*), parameter :: whitespace = " " // achar(9) // lf // achar(11) // achar(12) // achar(13)
+  type(input_line), allocatable :: lines(:)
+  procedure(day1_solve1), pointer :: solve
+  integer :: arg_length, unit, file_size, first, last, i, n
+
+  call get_command(length=arg_length)
+  allocate(character(arg_length) :: arg)
+  call get_command_argument(1, arg, length=arg_length)
+  day = arg(:arg_length)
+  call get_command_argument(2, arg, length=arg_length)
+  part = arg(:arg_length)
+  name = "real"
+  if (command_argument_count() == 3) then
+    call get_command_argument(3, arg, length=arg_length)
+    name = arg(:arg_length)
+  end if
+
+  select case (day // "/" // part)
+  case ("1/1")
+    solve => day1_solve1
+  case ("1/2")
+    solve => day1_solve2
+  case default
+    print '(a)', "Day not implemented"
+    stop
+  end select
+
+  path = "inputs/day" // day // "/" // name // ".txt"
+  open(newunit=unit, file=path, status="old", action="read", access="stream", form="unformatted")
+  inquire(unit=unit, size=file_size)
+  allocate(character(file_size) :: contents)
+  read(unit) contents
+  close(unit)
+
+  ! Trim the whole input so whitespace inside individual lines is preserved.
+  first = max(1, verify(contents, whitespace))
+  last = verify(contents, whitespace, back=.true.)
+  n = 1
+  do i = first, last
+    if (contents(i:i) == lf) n = n + 1
+  end do
+  allocate(lines(n))
+
+  n = 1
+  do i = first, last
+    if (contents(i:i) /= lf) cycle
+    lines(n)%text = contents(first:i-1)
+    n = n + 1
+    first = i + 1
+  end do
+  lines(n)%text = contents(first:last)
+  call solve(lines)
+
 end program main
