@@ -1,5 +1,6 @@
 program main
   use day1, only: day1_solve1 => solve1, day1_solve2 => solve2
+  use day2, only: day2_solve1 => solve1, day2_solve2 => solve2
   use utils, only: input_line
   implicit none
 
@@ -27,6 +28,10 @@ program main
     solve => day1_solve1
   case ("1/2")
     solve => day1_solve2
+  case ("2/1")
+    solve => day2_solve1
+  case ("2/2")
+    solve => day2_solve2
   case default
     print '(a)', "Day not implemented"
     stop
