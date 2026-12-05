@@ -1,5 +1,5 @@
 module day1
-  use utils, only: input_line, parse_int
+  use utils, only: input_line, string_to_int
   implicit none
   private
 
@@ -12,7 +12,7 @@ contains
     logical :: available(1000)
 
     do i = 1, size(lines)
-      n = parse_int(lines(i))
+      n = string_to_int(lines(i)%text)
       count(n) = count(n) + 1
     end do
     available = count > 0
@@ -29,7 +29,7 @@ contains
     logical :: available(1000)
 
     do i = 1, size(lines)
-      n = parse_int(lines(i))
+      n = string_to_int(lines(i)%text)
       count(n) = count(n) + 1
     end do
     available = count > 0
