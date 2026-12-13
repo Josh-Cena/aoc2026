@@ -4,3 +4,6 @@ license = "license"
 author = "Joshua Chen"
 maintainer = "sidachen2003@gmail.com"
 copyright = "Copyright 2026, Joshua Chen"
+
+[build]
+link = "lapack"

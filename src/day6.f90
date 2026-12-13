@@ -46,33 +46,31 @@ contains
   function layout_grid(graph) result(grid)
     type(vertex), intent(in) :: graph(:)
     integer, allocatable :: grid(:, :), candidates(:)
-    integer :: degree(size(graph)), top_row(size(graph)), u, v, boundary_degree, width, height, col, row
+    integer :: degree(size(graph)), u, v, side_len, col, row
     logical :: figured_out(size(graph))
 
     degree = [(size(graph(u)%neighbors), u = 1, size(graph))]
-    u = findloc(degree, 2, dim=1)
+    side_len = count(degree == 3) / 4 + 2
+    allocate(grid(side_len, side_len))
 
     figured_out = .false.
     ! Figure out the top row
-    do width = 1, size(graph)
-      top_row(width) = u
-      figured_out(u) = .true.
-      ! This is the other corner
-      if (width > 1 .and. degree(u) == 2) exit
+    u = findloc(degree, 2, dim=1)
+    grid(1, 1) = u
+    figured_out(u) = .true.
+    do col = 2, side_len
       ! Among all neighbors that aren't figured out, use the one with the
       ! smallest degree (3 = edge, 2 = corner)
       ! For the first corner there will be 2 neighbors both with degree 3
       ! So pick the one with smaller ID
       candidates = pack(graph(u)%neighbors, .not. figured_out(graph(u)%neighbors))
       u = minval(candidates, mask=degree(candidates) == minval(degree(candidates)))
+      grid(col, 1) = u
+      figured_out(u) = .true.
     end do
 
-    height = count(degree > 0) / width
-    allocate(grid(width, height))
-    grid(:, 1) = top_row(:width)
-
-    do row = 2, height
-      do col = 1, width
+    do row = 2, side_len
+      do col = 1, side_len
         u = grid(col, row-1)
         candidates = pack(graph(u)%neighbors, .not. figured_out(graph(u)%neighbors))
         if (size(candidates) /= 1) error stop "Expected exactly 1 neighbor not figured out"
@@ -87,12 +85,12 @@ contains
     type(input_line), intent(in) :: lines(:)
     type(vertex), allocatable :: graph(:)
     integer, allocatable :: grid(:, :)
-    integer :: middle(2)
+    integer :: center(2)
 
     call parse_graph(lines(2:), graph)
     grid = layout_grid(graph)
-    middle = shape(grid) / 2 + 1
-    print "(I0)", grid(middle(1), middle(2))
+    center = shape(grid) / 2 + 1
+    print "(I0)", grid(center(1), center(2))
   end subroutine solve1
 
   subroutine solve2(lines)
